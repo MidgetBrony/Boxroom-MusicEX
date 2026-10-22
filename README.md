@@ -2,6 +2,8 @@
 
 MusicEX improves the Albums music library in BOXROOM. It scans nested music folders, reads standard audio metadata, finds more kinds of album artwork, and uses additional images inside the open album case.
 
+Version 1.3.2 moves MusicEX settings into **Media > CDs** while preserving saved preferences.
+
 Version 1.3.1 keeps user-added screenshots in BOXROOM's contiguous `extra_0`, `extra_1`, ... sequence when metadata mode is enabled, prevents a generically tagged embedded cover from appearing as interior artwork, and refreshes a live album case after artwork changes.
 
 ## Features
@@ -19,7 +21,7 @@ Version 1.3.1 keeps user-added screenshots in BOXROOM's contiguous `extra_0`, `e
 ## Installation
 
 1. Install [MelonLoader](https://melonwiki.xyz/) for BOXROOM.
-2. Install `ModsPanel.dll` in BOXROOM's `Mods` folder.
+2. Install `ModsPanel.dll` version 2.7.3 or later in BOXROOM's `Mods` folder.
 3. Close BOXROOM if it is running.
 4. Copy `Boxroom_MusicEX.dll` into the game's `Mods` folder. A standard Steam installation will resemble:
 
@@ -32,6 +34,16 @@ Version 1.3.1 keeps user-added screenshots in BOXROOM's contiguous `extra_0`, `e
 7. Rescan the Albums library if BOXROOM has already scanned that folder before.
 
 The MelonLoader console should report that MusicEX initialized and queued folders for BOXROOM's album scan.
+
+## MusicEX settings
+
+Open **Media > CDs** and scroll below the native album library controls to
+**MusicEX**. Embedded metadata and radio/album audio distance keep their existing
+saved values and behavior. The duplicate MusicEX section is hidden from Mod
+Settings after the CD page is attached; it remains available if attachment fails.
+
+The native album folder, Apply and Refresh controls keep their original bindings.
+The combined page scrolls with mouse input and follows controller selection.
 
 ## Organizing Music
 
@@ -70,9 +82,9 @@ Recursive folder scanning is always enabled. Embedded metadata enhancement is op
 
 To enable embedded album, artist, track-number, track-title, and artwork metadata:
 
-1. Open BOXROOM's **Mods** tab.
-2. Select **Mod Settings**.
-3. Open the **BOXROOM MusicEX** section.
+1. Open BOXROOM's **Media** page.
+2. Select **CDs**.
+3. Scroll to the **MusicEX** section.
 4. Enable **Use embedded music metadata**. MusicEX immediately rescans the Albums library.
 
 When **ON**, MusicEX uses embedded album, artist, track-title, track-number, and artwork tags. This is best when each folder represents one real album.

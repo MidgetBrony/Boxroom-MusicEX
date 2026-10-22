@@ -1,6 +1,6 @@
 ﻿using MelonLoader;
 
-[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "Boxroom-MusicEX", "1.3.1", "MidgetBrony", null)]
+[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "Boxroom-MusicEX", "1.3.2", "MidgetBrony", null)]
 [assembly: MelonGame("NestedLoop", "BOXROOM")]
 
 namespace Boxroom_MusicEX
@@ -50,10 +50,15 @@ namespace Boxroom_MusicEX
         {
             // Always detach static event handlers when unloading a mod. Otherwise the game can
             // retain the mod instance and call stale code after a reload.
+            NativeMusicSettings.Restore();
             SetMetadataHandlerSubscription(false);
         }
 
-        public override void OnUpdate() => RadioDistanceController.Update();
+        public override void OnUpdate()
+        {
+            NativeMusicSettings.Tick();
+            RadioDistanceController.Update();
+        }
 
         /// <summary>
         /// Updates the preference and the live event subscription, then rebuilds the album
@@ -92,9 +97,10 @@ namespace Boxroom_MusicEX
 
         private static void RegisterModsPanelSettings()
         {
-            global::ModsPanel.ModsPanelApi
+            global::ModsPanel.ModSection settings = global::ModsPanel.ModsPanelApi
                 .RegisterSection("MidgetBrony.Boxroom-MusicEX", "BOXROOM MusicEX", 110)
                 .Clear()
+                .AddLabel("musicex-heading", "MusicEX")
                 .AddToggle(
                     "enable-metadata",
                     "Use embedded music metadata",
@@ -109,6 +115,7 @@ namespace Boxroom_MusicEX
                 .AddLabel(
                     "metadata-warning",
                     "ON: Uses embedded album, artist, track title, track number, and artwork tags. Best when each folder is one real album.\n\nOFF: Keeps BOXROOM's folder-based album names, filename order, and folder artwork. Recommended for playlist or mix folders.");
+            NativeMusicSettings.Register(settings);
         }
     }
 }
