@@ -1,16 +1,18 @@
-﻿using MelonLoader;
+using MelonLoader;
 
-[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "Boxroom-MusicEX", "1.3.2", "MidgetBrony", null)]
+[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "MusicEX - Music Expansion", "2.0.0", "MidgetBrony", null)]
 [assembly: MelonGame("NestedLoop", "BOXROOM")]
+[assembly: HarmonyDontPatchAll]
 
 namespace Boxroom_MusicEX
 {
     /// <summary>
     /// MelonLoader entry point for MusicEX.
     ///
-    /// The mod has two jobs:
+    /// The mod handles album discovery, optional metadata enhancement and vinyl presentation:
     /// 1. Patch BOXROOM's one-level album scan so it visits nested folders.
     /// 2. Enrich each AlbumData object with standard audio tags and artwork fallbacks.
+    /// 3. Display marked albums as vinyl sleeves in BOXROOM.
     /// </summary>
     public class Core : MelonMod
     {
@@ -38,7 +40,10 @@ namespace Boxroom_MusicEX
 
             RegisterModsPanelSettings();
 
-            // Finds every [HarmonyPatch] class in this assembly and applies it.
+            // Apply patches once, after registering the catalogue.
+            EightTrackUnlock.Register(preferences);
+            AlbumFormatOverrides.Register(preferences);
+            RecordStorageFurniture.Register();
             HarmonyInstance.PatchAll();
 
             SetMetadataHandlerSubscription(EnableMetadataEnhancement.Value);
@@ -51,11 +56,19 @@ namespace Boxroom_MusicEX
             // Always detach static event handlers when unloading a mod. Otherwise the game can
             // retain the mod instance and call stale code after a reload.
             NativeMusicSettings.Restore();
+            RecordAlbumPatches.Release();
+            RecordStorageFurniture.Release();
+            EightTrackUnlock.Release();
+            AlbumFormatOverrides.Release();
+            foreach (var picker in UnityEngine.Resources.FindObjectsOfTypeAll<InspectAlbumFormatPicker>())
+                UnityEngine.Object.Destroy(picker.gameObject);
             SetMetadataHandlerSubscription(false);
         }
 
         public override void OnUpdate()
         {
+            EightTrackUnlock.Check();
+            RecordStorageFurniture.CheckCatalogue();
             NativeMusicSettings.Tick();
             RadioDistanceController.Update();
         }

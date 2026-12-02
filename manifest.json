@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
   "id": "boxroom-musicex",
-  "name": "BOXROOM MusicEX",
+  "name": "MusicEX - Music Expansion",
   "author": "MidgetBrony",
-  "description": "Nested music libraries, embedded metadata, expanded artwork, and improved album organization for BOXROOM.",
+  "description": "Playable vinyl and cassettes, customizable displays and storage, and an expanded BOXROOM music library with nested folders, metadata, and artwork.",
   "repository": "https://github.com/MidgetBrony/Boxroom-MusicEX",
   "requirements": { "melonLoader": "0.7.0" },
   "dependencies": [

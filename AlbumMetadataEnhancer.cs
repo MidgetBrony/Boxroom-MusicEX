@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using MelonLoader;
 using SteamShelf.Media.Albums;
@@ -40,6 +41,14 @@ namespace Boxroom_MusicEX
         // Unity's runtime image loader reliably accepts these formats in BOXROOM.
         private static readonly string[] ImageExtensions = { ".png", ".jpg", ".jpeg" };
 
+        private static readonly ConditionalWeakTable<IReadOnlyList<string>, TrackListText> TrackLists = new();
+
+        private sealed class TrackListText
+        {
+            internal TrackListText(string text) => Text = text;
+            internal string Text { get; }
+        }
+
         // Start with the names used by BOXROOM, then include common media-player conventions.
         private static readonly string[] KnownCoverNames =
         {
@@ -73,15 +82,19 @@ namespace Boxroom_MusicEX
 
                 // Tagged track numbers are the standard playback order. Untagged files follow in
                 // filename order, preserving predictable behavior for plain WAV collections.
+                IReadOnlyList<TrackMetadata> playbackOrder = tracks;
                 if (!isMixedAlbumPlaylist)
                 {
-                    List<string> orderedPaths = tracks
+                    playbackOrder = tracks
                         .OrderBy(track => track.TrackNumber.HasValue && track.TrackNumber.Value > 0 ? 0 : 1)
                         .ThenBy(track => track.TrackNumber ?? uint.MaxValue)
                         .ThenBy(track => Path.GetFileName(track.Path), StringComparer.OrdinalIgnoreCase)
-                        .Select(track => track.Path).ToList();
-                    TrackPathsProperty.SetValue(album, orderedPaths);
+                        .ToList();
+                    TrackPathsProperty.SetValue(album, playbackOrder.Select(track => track.Path).ToList());
                 }
+
+                TrackLists.Remove(album.TrackPaths);
+                TrackLists.Add(album.TrackPaths, new TrackListText(FormatTrackList(playbackOrder)));
 
                 // AlbumArtist is preferred over per-track Artist because compilations often have
                 // a different performer on every song but one consistent release artist.
@@ -106,19 +119,27 @@ namespace Boxroom_MusicEX
 
         internal static string BuildTrackList(IReadOnlyList<string> paths)
         {
-            // AlbumBox normally prints raw filenames. Use embedded Title when present, while
-            // retaining filename fallback for untagged WAV/MP3/FLAC/OGG files.
-            if (paths == null || paths.Count == 0) return string.Empty;
-            var lines = new List<string>(paths.Count);
-            for (int index = 0; index < paths.Count; index++)
+            if (paths == null || paths.Count == 0)
+                return string.Empty;
+
+            // Library scans already read tags. Only external albums that bypassed enrichment
+            // need a first read here, and subsequent presentation uses the same cached text.
+            return TrackLists.GetValue(paths,
+                key => new TrackListText(FormatTrackList(key.Select(ReadTrackMetadata).ToList()))).Text;
+        }
+
+        private static string FormatTrackList(IReadOnlyList<TrackMetadata> tracks)
+        {
+            var list = new System.Text.StringBuilder();
+            for (int index = 0; index < tracks.Count; index++)
             {
-                TrackMetadata metadata = ReadTrackMetadata(paths[index]);
-                string title = string.IsNullOrWhiteSpace(metadata.Title)
-                    ? Path.GetFileNameWithoutExtension(paths[index])
-                    : metadata.Title.Trim();
-                lines.Add($"{index + 1}. {title}");
+                TrackMetadata track = tracks[index];
+                string title = string.IsNullOrWhiteSpace(track.Title)
+                    ? Path.GetFileNameWithoutExtension(track.Path)
+                    : track.Title.Trim();
+                list.Append(index + 1).Append(". ").AppendLine(title);
             }
-            return string.Join(Environment.NewLine, lines) + Environment.NewLine;
+            return list.ToString();
         }
 
         private static TrackMetadata ReadTrackMetadata(string path)
