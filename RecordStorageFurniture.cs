@@ -83,7 +83,6 @@ namespace Boxroom_MusicEX
             if (mods != null && catalogue.All(mods.Contains))
             {
                 attachedManager = manager;
-                MelonLoader.MelonLogger.Msg("MusicEX registered record and cassette players and storage in the Mods catalogue.");
             }
         }
 

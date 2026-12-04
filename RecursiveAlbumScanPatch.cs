@@ -124,7 +124,6 @@ namespace Boxroom_MusicEX
                 }
             }
 
-            MelonLogger.Msg($"[MusicEX] Recursively queued {results.Count} folders for BOXROOM's album scan.");
             return results.ToArray();
         }
     }

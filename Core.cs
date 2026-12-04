@@ -1,6 +1,6 @@
 using MelonLoader;
 
-[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "MusicEX - Music Expansion", "2.0.0", "MidgetBrony", null)]
+[assembly: MelonInfo(typeof(Boxroom_MusicEX.Core), "MusicEX - Music Expansion", "2.0.1", "MidgetBrony", null)]
 [assembly: MelonGame("NestedLoop", "BOXROOM")]
 [assembly: HarmonyDontPatchAll]
 
@@ -48,7 +48,6 @@ namespace Boxroom_MusicEX
 
             SetMetadataHandlerSubscription(EnableMetadataEnhancement.Value);
 
-            LoggerInstance.Msg($"Initialized. Recursive scanning: enabled; metadata enhancement: {(EnableMetadataEnhancement.Value ? "enabled" : "disabled")}.");
         }
 
         public override void OnDeinitializeMelon()
